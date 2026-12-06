@@ -14,10 +14,23 @@ export function validateRequest(schemas: ValidationSchemas) {
         req.body = schemas.body.parse(req.body);
       }
       if (schemas.query) {
-        req.query = schemas.query.parse(req.query) as Request['query'];
+        const parsedQuery = schemas.query.parse(req.query);
+        // Express 5 defines `req.query` as a getter on the prototype; define an own property on `req`.
+        Object.defineProperty(req, 'query', {
+          value: parsedQuery,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
       }
       if (schemas.params) {
-        req.params = schemas.params.parse(req.params) as Request['params'];
+        const parsedParams = schemas.params.parse(req.params);
+        Object.defineProperty(req, 'params', {
+          value: parsedParams,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
       }
       next();
     } catch (err) {

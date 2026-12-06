@@ -6,7 +6,8 @@ let esAvailable = true;
 
 vi.mock('@elastic/elasticsearch', () => {
   return {
-    Client: vi.fn().mockImplementation(() => ({
+    Client: vi.fn().mockImplementation(function () {
+      return {
       ping: vi.fn(async () => esAvailable),
       indices: {
         exists: vi.fn(async () => {
@@ -32,7 +33,8 @@ vi.mock('@elastic/elasticsearch', () => {
           },
         };
       }),
-    })),
+    };
+    }),
   };
 });
 

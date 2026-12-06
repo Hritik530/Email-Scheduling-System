@@ -145,6 +145,14 @@ vi.mock('../src/config/prisma', () => {
           const row = dbState.emails.get(where.id);
           return row ? { ...row, sender: senderA, campaign: dbState.campaigns.get(row.campaignId) } : null;
         }),
+        findMany: vi.fn(async ({ where }: any) => {
+          return [...dbState.emails.values()]
+            .filter((e) => e.userId === where.userId)
+            .map((e) => ({ ...e, sender: { id: senderA.id, email: senderA.email } }));
+        }),
+        count: vi.fn(async ({ where }: any) => {
+          return [...dbState.emails.values()].filter((e) => e.userId === where.userId).length;
+        }),
         groupBy: vi.fn(async () => []),
       },
       outboxEvent: {
@@ -298,5 +306,35 @@ describe('Email Scheduling API, Validation, Deduplication & Authorization', () =
       .post(`/api/emails/${emailId}/cancel`)
       .set('Cookie', [`${SESSION_COOKIE_NAME}=${tokenA}`]);
     expect(cancelSentRes.status).toBe(409);
+  });
+
+  it('lists scheduled and sent emails cleanly with Express 5 query validation', async () => {
+    dbState.campaigns.set('camp-q', { id: 'camp-q', userId: userA.id });
+    dbState.emails.set('email-q-1', {
+      id: 'email-q-1',
+      campaignId: 'camp-q',
+      userId: userA.id,
+      senderId: senderA.id,
+      recipientEmail: 'lead@example.com',
+      subject: 'Query Test',
+      body: 'Hello',
+      scheduledAt: new Date('2026-12-01T10:00:00Z'),
+      status: 'scheduled',
+    });
+
+    const scheduledRes = await request(app)
+      .get('/api/emails/scheduled?page=1&limit=15')
+      .set('Cookie', [`${SESSION_COOKIE_NAME}=${tokenA}`]);
+
+    expect(scheduledRes.status).toBe(200);
+    expect(scheduledRes.body.success).toBe(true);
+    expect(scheduledRes.body.data.items).toHaveLength(1);
+
+    const sentRes = await request(app)
+      .get('/api/emails/sent?page=1&limit=15')
+      .set('Cookie', [`${SESSION_COOKIE_NAME}=${tokenA}`]);
+
+    expect(sentRes.status).toBe(200);
+    expect(sentRes.body.success).toBe(true);
   });
 });
