@@ -157,15 +157,17 @@ reachinbox-email-scheduler/
    docker compose up --build -d
    ```
 
+   If host port `4000` is already in use, set `BACKEND_HOST_PORT` in `.env` to an available port (for example, `4001`). Keep the container port at `4000`. Also update `BACKEND_URL` and `VITE_API_URL` in `.env` to `http://localhost:4001` so the frontend uses the mapped port. If you use Google or Slack OAuth, update their callback URLs and provider settings to use the new port too.
+
 3. **Verify service health:**
    ```bash
-   curl http://localhost:4000/api/health
+   curl http://localhost:${BACKEND_HOST_PORT:-4000}/api/health
    ```
 
 4. **Open the application:**
    - Frontend Dashboard: `http://localhost:5173`
-   - Backend API: `http://localhost:4000`
-   - Bull Board (authenticated): `http://localhost:4000/admin/queues`
+   - Backend API: `http://localhost:<BACKEND_HOST_PORT>` (default: `http://localhost:4000`)
+   - Bull Board (authenticated): `http://localhost:<BACKEND_HOST_PORT>/admin/queues`
 
 ---
 
@@ -199,7 +201,7 @@ reachinbox-email-scheduler/
    ```
    Or start each process in separate terminals:
    ```bash
-   npm run dev:api      # API server on http://localhost:4000
+   npm run dev:api      # API server on PORT from .env (default: 4000)
    npm run dev:worker   # BullMQ worker process
    npm run dev:web      # Vite frontend on http://localhost:5173
    ```
@@ -211,13 +213,15 @@ reachinbox-email-scheduler/
 ### 1. Google OAuth 2.0 Setup
 1. Open [Google Cloud Console -> APIs & Services -> Credentials](https://console.cloud.google.com/apis/credentials).
 2. Create an **OAuth 2.0 Client ID** (Web application).
-3. Add **Authorized JavaScript origins**: `http://localhost:5173`, `http://localhost:4000`.
-4. Add **Authorized redirect URI**: `http://localhost:4000/api/auth/google/callback`.
+3. Add **Authorized JavaScript origin**: `http://localhost:5173`.
+4. Add the **Authorized redirect URI** that matches your run mode:
+   - Local development (with `PORT=40001`): `http://localhost:40001/api/auth/google/callback`
+   - Docker Compose (with `BACKEND_HOST_PORT=4001`): `http://localhost:4001/api/auth/google/callback`
 5. Copy Client ID and Client Secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
 
 ### 2. Slack OAuth 2.0 Setup
 1. Open [Slack API Apps](https://api.slack.com/apps) and click **Create New App -> From scratch**.
-2. Go to **OAuth & Permissions** and add Redirect URL: `http://localhost:4000/api/slack/callback`.
+2. Go to **OAuth & Permissions** and add the Redirect URL matching your run mode (`http://localhost:40001/api/slack/callback` for local development, or `http://localhost:4001/api/slack/callback` for Docker Compose).
 3. Under **Bot Token Scopes**, add:
    - `incoming-webhook`
    - `chat:write`
@@ -238,6 +242,7 @@ reachinbox-email-scheduler/
 | `PORT` | Express API port | `4000` |
 | `FRONTEND_URL` | Allowed CORS origin & OAuth redirect target | `http://localhost:5173` |
 | `BACKEND_URL` | Backend base URL | `http://localhost:4000` |
+| `BACKEND_HOST_PORT` | Host port mapped to the backend container's port `4000` | `4000` |
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://reachinbox:...` |
 | `REDIS_HOST` | Redis hostname | `localhost` |
 | `REDIS_PORT` | Redis port | `6379` |

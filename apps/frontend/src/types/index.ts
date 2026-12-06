@@ -40,6 +40,14 @@ export interface ScheduledEmailItem {
     id: string;
     email: string;
   };
+  campaign?: {
+    id: string;
+    subject: string;
+    startTime: string;
+    delayBetweenEmails: number;
+    hourlyLimit: number;
+    status: string;
+  };
 }
 
 export interface PaginatedEmailsResponse {

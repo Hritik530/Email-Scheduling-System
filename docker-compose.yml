@@ -65,8 +65,10 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       ELASTICSEARCH_URL: http://elasticsearch:9200
+      GOOGLE_CALLBACK_URL: http://localhost:${BACKEND_HOST_PORT:-4000}/api/auth/google/callback
+      SLACK_REDIRECT_URI: http://localhost:${BACKEND_HOST_PORT:-4000}/api/slack/callback
     ports:
-      - "4000:4000"
+      - "${BACKEND_HOST_PORT:-4000}:4000"
     depends_on:
       postgres:
         condition: service_healthy

@@ -4,6 +4,8 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { ComposeEmailPage } from './pages/ComposeEmailPage';
+import { EmailDetailPage } from './pages/EmailDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { ScheduledEmailsPage } from './pages/ScheduledEmailsPage';
 import { SearchPage } from './pages/SearchPage';
@@ -24,8 +26,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="h-8 w-8 animate-spin text-[#00A63E]" />
       </div>
     );
   }
@@ -44,6 +46,22 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/compose"
+              element={
+                <ProtectedRoute>
+                  <ComposeEmailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/emails/:id"
+              element={
+                <ProtectedRoute>
+                  <EmailDetailPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/"
               element={

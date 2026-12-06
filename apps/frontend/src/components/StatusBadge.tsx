@@ -2,9 +2,9 @@ import type { EmailStatus } from '../types';
 
 const STATUS_STYLES: Record<EmailStatus, { bg: string; text: string; dot: string; label: string }> = {
   scheduled: {
-    bg: 'bg-indigo-50 border-indigo-200',
-    text: 'text-indigo-700',
-    dot: 'bg-indigo-500',
+    bg: 'bg-[#FFF0DB] border-[#FED7AA]',
+    text: 'text-[#C2410C]',
+    dot: 'bg-[#EA580C]',
     label: 'Scheduled',
   },
   processing: {
@@ -14,9 +14,9 @@ const STATUS_STYLES: Record<EmailStatus, { bg: string; text: string; dot: string
     label: 'Processing',
   },
   sent: {
-    bg: 'bg-emerald-50 border-emerald-200',
-    text: 'text-emerald-700',
-    dot: 'bg-emerald-500',
+    bg: 'bg-[#E7F8EE] border-[#BBF7D0]',
+    text: 'text-[#15803D]',
+    dot: 'bg-[#16A34A]',
     label: 'Sent',
   },
   failed: {

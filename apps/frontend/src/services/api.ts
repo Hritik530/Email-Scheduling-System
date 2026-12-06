@@ -109,6 +109,12 @@ export const emailsApi = {
     );
     return res.data.data;
   },
+  getById: async (emailId: string): Promise<import('../types').ScheduledEmailItem> => {
+    const res = await apiClient.get<ApiEnvelope<{ email: import('../types').ScheduledEmailItem }>>(
+      `/api/emails/${emailId}`,
+    );
+    return res.data.data.email;
+  },
   cancel: async (emailId: string): Promise<void> => {
     await apiClient.post(`/api/emails/${emailId}/cancel`);
   },
