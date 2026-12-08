@@ -230,7 +230,7 @@ reachinbox-email-scheduler/
 
 ### 3. Ethereal Email SMTP Setup
 - **Option A (Instant 1-Click in Dashboard):** After logging in, go to **Settings** and click **Auto-Generate Ethereal Sender**. The backend calls `nodemailer.createTestAccount()`, encrypts the password with AES-256-GCM, and saves the sender in PostgreSQL.
-- **Option B (Manual):** Visit [https://ethereal.email/create](https://ethereal.email/create), copy the SMTP host (`smtp.ethereal.email`), port (`587`), username, and password, and add them via **Settings -> Add Sender** or in `.env`.
+- **Option B (Manual):** Visit [https://ethereal.email/create](https://ethereal.email/create), copy the SMTP host (`smtp.ethereal.email`), port (`587`), username, and password, and add them via **Settings -> Add Sender**. SMTP credentials belong to a saved sender in the database; setting `ETHEREAL_USER` and `ETHEREAL_PASS` in `.env` does not add or update a sender.
 
 ---
 

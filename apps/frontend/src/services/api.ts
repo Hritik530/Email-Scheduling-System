@@ -150,7 +150,17 @@ export const sendersApi = {
     );
     return res.data.data;
   },
-  update: async (id: string, payload: { isActive?: boolean }): Promise<EmailSender> => {
+  update: async (
+    id: string,
+    payload: {
+      email?: string;
+      smtpHost?: string;
+      smtpPort?: number;
+      smtpUsername?: string;
+      smtpPassword?: string;
+      isActive?: boolean;
+    },
+  ): Promise<EmailSender> => {
     const res = await apiClient.put<ApiEnvelope<{ sender: EmailSender }>>(
       `/api/senders/${id}`,
       payload,
